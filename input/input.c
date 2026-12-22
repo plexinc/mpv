@@ -51,7 +51,7 @@
 #include "stream/stream.h"
 #include "common/common.h"
 
-#if HAVE_COCOA
+#if HAVE_SWIFT
 #include "osdep/mac/app_bridge.h"
 #endif
 
@@ -1745,7 +1745,7 @@ static void reload_opts(struct input_ctx *ictx, bool shutdown)
 {
     m_config_cache_update(ictx->opts_cache);
 
-#if HAVE_COCOA
+#if HAVE_SWIFT
     struct input_opts *opts = ictx->opts;
 
     if (ictx->using_cocoa_media_keys != (opts->use_media_keys && !shutdown)) {
