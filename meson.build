@@ -1484,7 +1484,7 @@ endif
 libva = dependency('libva', version: '>= 1.1.0', required: get_option('vaapi'))
 
 vaapi_drm = dependency('libva-drm', version: '>= 1.1.0', required:
-    get_option('vaapi-drm').require(libva.found() and features['drm']))
+    get_option('vaapi-drm').require(libva.found()))
 features += {'vaapi-drm': vaapi_drm.found()}
 if features['vaapi-drm']
     dependencies += vaapi_drm
@@ -1525,9 +1525,11 @@ if features['vaapi']
                      'video/out/hwdec/dmabuf_interop_pl.c')
 endif
 
-features += {'dmabuf-interop-gl': features['egl'] and drm.found()}
+# Only needs drm_fourcc.h, so it doesn't depend on the drm option.
+drm_headers = drm.found() ? drm : dependency('libdrm', version: '>= 2.4.114', required: false)
+features += {'dmabuf-interop-gl': features['egl'] and drm_headers.found()}
 if features['dmabuf-interop-gl']
-    dependencies += drm.partial_dependency(includes: true, compile_args: true)
+    dependencies += drm_headers.partial_dependency(includes: true, compile_args: true)
     sources += files('video/out/hwdec/dmabuf_interop_gl.c')
 endif
 
