@@ -392,9 +392,11 @@ static bool ca_layout_to_mp_chmap(struct ao *ao, AudioChannelLayout *layout,
         chmap->speaker[n] = speaker;
     }
 
-    // Remap weird 7.1(rear) layouts correctly.
-    replace_submap(chmap, CHMAP(6, FL, FR, BL, BR, SDL, SDR),
-                          CHMAP(6, FL, FR, SL, SR, BL,  BR));
+    // Direct surrounds are the side speakers, and other surrounds are then the rear ones.
+    replace_submap(chmap, CHMAP(4, SL, SR, SDL, SDR), CHMAP(4, BL, BR, SL, SR));
+    replace_submap(chmap, CHMAP(2, SDL, SDR), CHMAP(2, SL, SR));
+    // Next to a back center they're the back ones, or 5.1 would be mixed into the back center.
+    replace_submap(chmap, CHMAP(3, SL, SR, BC), CHMAP(3, BL, BR, BC));
 
     talloc_free(talloc_ctx);
     MP_VERBOSE(ao, "mp chmap: %s\n", mp_chmap_to_str(chmap));
